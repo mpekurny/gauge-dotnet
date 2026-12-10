@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="ReferenceDllProject/ReferenceDll.csproj" />
+  <Project Path="Sample/IntegrationTestSample.csproj" />
+  <Project Path="SampleDllReference/IntegrationTestSampleDllReference.csproj" />
+  <Project Path="SampleProjectReference/IntegrationTestSampleProjectReference.csproj" />
+  <Project Path="ReferenceProject/ReferenceProject.csproj" />
+</Solution>

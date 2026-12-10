@@ -10,10 +10,10 @@
 		<Authors>getgauge</Authors>
 		<Company>ThoughtWorks Inc.</Company>
 		<Copyright>Copyright © ThoughtWorks Inc. 2018</Copyright>
-		<PackageLicense>LICENSE</PackageLicense>
-		<PackageProjectUrl>https://github.com/getgauge/gauge-csharp-lib</PackageProjectUrl>
+		<PackageLicenseFile>LICENSE.txt</PackageLicenseFile>
+		<PackageProjectUrl>https://github.com/getgauge/gauge-dotnet</PackageProjectUrl>
 		<PackageIcon>logo.png</PackageIcon>
-		<RepositoryUrl>https://github.com/getgauge/gauge-csharp-lib</RepositoryUrl>
+		<RepositoryUrl>https://github.com/getgauge/gauge-dotnet</RepositoryUrl>
 		<PackageTags>Gauge CSharp Testing</PackageTags>
 	</PropertyGroup>
 
@@ -24,7 +24,7 @@
 	
 	<ItemGroup>
 		<None Include="logo.png" Pack="true" PackagePath="\" />
-		<None Include="..\LICENSE" Pack="true" PackagePath="\" />
+		<None Include="..\..\LICENSE.txt" Pack="true" PackagePath="\" />
 	</ItemGroup>
 
 	<ItemGroup Condition=" '$(Configuration)' == 'Debug' ">

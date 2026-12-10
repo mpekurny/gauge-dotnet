@@ -6,18 +6,25 @@ function checkCommand() {
 
 function build() {
     checkCommand "dotnet"
-    dotnet build -c Release
+    dotnet build -c Debug
 }
 
 function test() {
     checkCommand "dotnet"
-    dotnet test --no-build -c Release test/Gauge.Dotnet.UnitTests.csproj
+
+    dotnet test --no-build -c Debug test/Gauge.Dotnet.UnitTests/Gauge.Dotnet.UnitTests.csproj
+    
+    # Only the last command's exit code is honored unless we exit early
+    testExit=$?
+    if [ $testExit -gt 0 ]; then exit $testExit; fi
+
+    dotnet test --no-build -c Debug test/Gauge.CSharp.Lib.UnitTests/Gauge.CSharp.Lib.UnitTests.csproj
     
     # Only the last command's exit code is honored unless we exit early
     testExit=$?
     if [ $testExit -gt 0 ]; then exit $testExit; fi
     
-    dotnet test --no-build -c Release integration-test/Gauge.Dotnet.IntegrationTests.csproj
+    dotnet test --no-build -c Debug integration-test/Gauge.Dotnet.IntegrationTests.csproj
 }
 
 function version() {
@@ -29,13 +36,14 @@ function package() {
     checkCommand "dotnet"
     checkCommand "zip"
     rm -rf deploy artifacts
-    dotnet publish -c release -o ./deploy/bin/net8.0 src/Gauge.Dotnet.csproj -f net8.0
-    dotnet publish -c release -o ./deploy/bin/net9.0 src/Gauge.Dotnet.csproj -f net9.0
-    dotnet publish -c release -o ./deploy/bin/net10.0 src/Gauge.Dotnet.csproj -f net10.0
+    dotnet publish -c release -o ./deploy/bin/net8.0 src/Gauge.Dotnet/Gauge.Dotnet.csproj -f net8.0
+    dotnet publish -c release -o ./deploy/bin/net9.0 src/Gauge.Dotnet/Gauge.Dotnet.csproj -f net9.0
+    dotnet publish -c release -o ./deploy/bin/net10.0 src/Gauge.Dotnet/Gauge.Dotnet.csproj -f net10.0
     cp src/launcher.sh deploy
     cp src/launcher.cmd deploy
     cp src/dotnet.json deploy
     mkdir -p artifacts
+    dotnet pack -c release -o artifacts src/Gauge.CSharp.Lib/Gauge.CSharp.Lib.csproj
     (export version=$(version) && cd deploy && zip -r ../artifacts/gauge-dotnet-$version.zip .)
 }
 
@@ -60,4 +68,3 @@ if [[ " ${tasks[@]} " =~ " $1 " ]]; then
 fi
 
 echo Options: [build \| test \| package \| install \| uninstall \| forceinstall]
-

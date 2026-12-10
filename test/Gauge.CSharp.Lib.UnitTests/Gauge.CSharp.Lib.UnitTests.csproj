@@ -16,7 +16,7 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\Gauge.CSharp.Lib\Gauge.CSharp.Lib.csproj" />
+		<ProjectReference Include="..\..\src\Gauge.CSharp.Lib\Gauge.CSharp.Lib.csproj" />
 	</ItemGroup>
 
 </Project>
