@@ -43,7 +43,24 @@ function Build {
     Invoke-CheckedCommand 'dotnet' @('build', '-c', 'Debug')
 }
 
+function BuildIntegrationTestProjects {
+    $artifactsPath = Join-Path $PSScriptRoot 'test-pack'
+    $version = Get-RunnerVersion
+    if (Test-Path -LiteralPath $artifactsPath) {
+        Remove-Item -LiteralPath $artifactsPath -Recurse -Force
+    }
+    New-Item -ItemType Directory -Path $artifactsPath | Out-Null
+
+    Invoke-CheckedCommand 'dotnet' @('pack', '-c', 'Release', '-o', $artifactsPath, 'src\Gauge.CSharp.Lib\Gauge.CSharp.Lib.csproj')
+    Invoke-CheckedCommand 'dotnet' @('build', '-c', 'Release', '-o', '.\_testdata\SampleDllReference\libs', "/p:GaugeCSharpLibVersion=$version", '.\_testdata\ReferenceDllProject\ReferenceDll.csproj')
+    Invoke-CheckedCommand 'dotnet' @('build', '-c', 'Release', "/p:GaugeCSharpLibVersion=$version", '.\_testdata\ReferenceProject\ReferenceProject.csproj')
+    Invoke-CheckedCommand 'dotnet' @('publish', '-c', 'Release', '-o', '.\_testdata\Sample\gauge_bin', "/p:GaugeCSharpLibVersion=$version", '.\_testdata\Sample\IntegrationTestSample.csproj')
+    Invoke-CheckedCommand 'dotnet' @('publish', '-c', 'Release', '-o', '.\_testdata\SampleDllReference\gauge_bin', "/p:GaugeCSharpLibVersion=$version", '.\_testdata\SampleDllReference\IntegrationTestSampleDllReference.csproj')
+    Invoke-CheckedCommand 'dotnet' @('publish', '-c', 'Release', '-o', '.\_testdata\SampleProjectReference\gauge_bin', "/p:GaugeCSharpLibVersion=$version", '.\_testdata\SampleProjectReference\IntegrationTestSampleProjectReference.csproj')
+}
+
 function Test {
+    BuildIntegrationTestProjects
     $testProjects = @(
         'test\Gauge.Dotnet.UnitTests\Gauge.Dotnet.UnitTests.csproj',
         'test\Gauge.CSharp.Lib.UnitTests\Gauge.CSharp.Lib.UnitTests.csproj',

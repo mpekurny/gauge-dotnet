@@ -9,9 +9,22 @@ function build() {
     dotnet build -c Debug
 }
 
+function buildIntegrationTestProjects() {
+    checkCommand "dotnet"
+    rm -rf test-pack || return $?
+
+    dotnet pack -c Release -o test-pack src/Gauge.CSharp.Lib/Gauge.CSharp.Lib.csproj || return $?
+    dotnet build -c Release -o ./_testdata/SampleDllReference/libs -p:GaugeCSharpLibVersion=$(version) ./_testdata/ReferenceDllProject/ReferenceDll.csproj || return $?
+    dotnet build -c Release -p:GaugeCSharpLibVersion=$(version) ./_testdata/ReferenceProject/ReferenceProject.csproj || return $?
+    dotnet publish -c Release -o ./_testdata/Sample/gauge_bin -p:GaugeCSharpLibVersion=$(version) ./_testdata/Sample/IntegrationTestSample.csproj || return $?
+    dotnet publish -c Release -o ./_testdata/SampleDllReference/gauge_bin -p:GaugeCSharpLibVersion=$(version) ./_testdata/SampleDllReference/IntegrationTestSampleDllReference.csproj || return $?
+    dotnet publish -c Release -o ./_testdata/SampleProjectReference/gauge_bin -p:GaugeCSharpLibVersion=$(version) ./_testdata/SampleProjectReference/IntegrationTestSampleProjectReference.csproj
+}
+
 function test() {
     checkCommand "dotnet"
-
+    buildIntegrationTestProjects || exit $?
+    
     dotnet test --no-build -c Debug test/Gauge.Dotnet.UnitTests/Gauge.Dotnet.UnitTests.csproj
     
     # Only the last command's exit code is honored unless we exit early
