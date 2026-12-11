@@ -83,9 +83,8 @@ function Invoke-Package {
         }
     }
 
-    Invoke-CheckedCommand 'dotnet' @('publish', '-c', 'Release', '-o', '.\deploy\bin\net8.0', "/p:Version=$version", 'src\Gauge.Dotnet\Gauge.Dotnet.csproj', '-f', 'net8.0')
-    Invoke-CheckedCommand 'dotnet' @('publish', '-c', 'Release', '-o', '.\deploy\bin\net9.0', "/p:Version=$version", 'src\Gauge.Dotnet\Gauge.Dotnet.csproj', '-f', 'net9.0')
     Invoke-CheckedCommand 'dotnet' @('publish', '-c', 'Release', '-o', '.\deploy\bin\net10.0', "/p:Version=$version", 'src\Gauge.Dotnet\Gauge.Dotnet.csproj', '-f', 'net10.0')
+    Invoke-CheckedCommand 'dotnet' @('publish', '-c', 'Release', '-o', '.\deploy\bin\net11.0', "/p:Version=$version", 'src\Gauge.Dotnet\Gauge.Dotnet.csproj', '-f', 'net11.0')
 
     Copy-Item -LiteralPath 'src\launcher.sh' -Destination $deployPath
     Copy-Item -LiteralPath 'src\launcher.cmd' -Destination $deployPath
