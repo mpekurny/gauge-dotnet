@@ -11,8 +11,8 @@ public class GaugeLibVersionMismatchException : Exception
 {
     public GaugeLibVersionMismatchException(Version expectedLibVersion, Version actualLibVersion)
         : base($"The version of {GaugeLibAssemblyName} in the project is incompatible with the version of Gauge CSharp plugin.\n" +
-              $"Expecting minimum version: {expectedLibVersion}. " +
-              $"Found version: {actualLibVersion}")
+              $"Expecting minimum version: {expectedLibVersion}. Found version: {actualLibVersion}.\n" +
+              $"Please update the {GaugeLibAssemblyName} in the project to version {expectedLibVersion} or higher.")
     {
     }
 }
