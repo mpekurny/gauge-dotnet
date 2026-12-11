@@ -27,13 +27,14 @@ jobs:
     - name: Setup .NET Core 
       uses: actions/setup-dotnet@v6
       with:
-        dotnet-version: 10.0.x
+        dotnet-version: 11.0.x
 
     - name: Dotnet unit test on windows
       if: matrix.os == 'windows-latest'
+      shell: pwsh
       run: |
-        ./run.cmd build
-        ./run.cmd test
+        ./run.ps1 build
+        ./run.ps1 test
 
     - name: Dotnet unit test on ubuntu
       if: matrix.os != 'windows-latest'
@@ -71,7 +72,7 @@ jobs:
       - name: Setup .NET Core
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - uses: getgauge/setup-gauge@master
         with:
@@ -79,9 +80,10 @@ jobs:
 
       - name: Install Gauge Dotnet plugin from source on windows
         if: matrix.os == 'windows-latest'
+        shell: pwsh
         run: |
-          ./run.cmd install
-
+          ./run.ps1 install
+        
       - name: Install Gauge Dotnet plugin from source on linux
         if: matrix.os != 'windows-latest'
         run: |
@@ -133,7 +135,7 @@ jobs:
       - name: Setup .NET Core
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - uses: getgauge/setup-gauge@master
         with:
@@ -141,8 +143,9 @@ jobs:
 
       - name: Install Gauge Dotnet plugin from source on windows
         if: matrix.os == 'windows-latest'
+        shell: pwsh
         run: |
-          ./run.cmd install
+          ./run.ps1 install
 
       - name: Install Gauge Dotnet plugin from source on linux
         if: matrix.os != 'windows-latest'
