@@ -39,11 +39,11 @@ function Get-RunnerVersion {
     return $manifest.version
 }
 
-function Build {
+function Invoke-Build {
     Invoke-CheckedCommand 'dotnet' @('build', '-c', 'Debug')
 }
 
-function BuildIntegrationTestProjects {
+function Invoke-BuildIntegrationTestProjects {
     $artifactsPath = Join-Path $PSScriptRoot 'test-pack'
     $version = Get-RunnerVersion
     if (Test-Path -LiteralPath $artifactsPath) {
@@ -51,7 +51,7 @@ function BuildIntegrationTestProjects {
     }
     New-Item -ItemType Directory -Path $artifactsPath | Out-Null
 
-    Invoke-CheckedCommand 'dotnet' @('pack', '-c', 'Release', '-o', $artifactsPath, 'src\Gauge.CSharp.Lib\Gauge.CSharp.Lib.csproj')
+    Invoke-CheckedCommand 'dotnet' @('pack', '-c', 'Release', '-o', $artifactsPath, "/p:Version=$version", 'src\Gauge.CSharp.Lib\Gauge.CSharp.Lib.csproj')
     Invoke-CheckedCommand 'dotnet' @('build', '-c', 'Release', '-o', '.\_testdata\SampleDllReference\libs', "/p:GaugeCSharpLibVersion=$version", '.\_testdata\ReferenceDllProject\ReferenceDll.csproj')
     Invoke-CheckedCommand 'dotnet' @('build', '-c', 'Release', "/p:GaugeCSharpLibVersion=$version", '.\_testdata\ReferenceProject\ReferenceProject.csproj')
     Invoke-CheckedCommand 'dotnet' @('publish', '-c', 'Release', '-o', '.\_testdata\Sample\gauge_bin', "/p:GaugeCSharpLibVersion=$version", '.\_testdata\Sample\IntegrationTestSample.csproj')
@@ -59,8 +59,8 @@ function BuildIntegrationTestProjects {
     Invoke-CheckedCommand 'dotnet' @('publish', '-c', 'Release', '-o', '.\_testdata\SampleProjectReference\gauge_bin', "/p:GaugeCSharpLibVersion=$version", '.\_testdata\SampleProjectReference\IntegrationTestSampleProjectReference.csproj')
 }
 
-function Test {
-    BuildIntegrationTestProjects
+function Invoke-Test {
+    Invoke-BuildIntegrationTestProjects
     $testProjects = @(
         'test\Gauge.Dotnet.UnitTests\Gauge.Dotnet.UnitTests.csproj',
         'test\Gauge.CSharp.Lib.UnitTests\Gauge.CSharp.Lib.UnitTests.csproj',
@@ -72,39 +72,40 @@ function Test {
     }
 }
 
-function Package {
+function Invoke-Package {
     $deployPath = Join-Path $PSScriptRoot 'deploy'
     $artifactsPath = Join-Path $PSScriptRoot 'artifacts'
-
+    $version = Get-RunnerVersion
+    
     foreach ($path in @($deployPath, $artifactsPath)) {
         if (Test-Path -LiteralPath $path) {
             Remove-Item -LiteralPath $path -Recurse -Force
         }
     }
 
-    Invoke-CheckedCommand 'dotnet' @('publish', '-c', 'Release', '-o', '.\deploy\bin\net8.0', 'src\Gauge.Dotnet\Gauge.Dotnet.csproj', '-f', 'net8.0')
-    Invoke-CheckedCommand 'dotnet' @('publish', '-c', 'Release', '-o', '.\deploy\bin\net9.0', 'src\Gauge.Dotnet\Gauge.Dotnet.csproj', '-f', 'net9.0')
-    Invoke-CheckedCommand 'dotnet' @('publish', '-c', 'Release', '-o', '.\deploy\bin\net10.0', 'src\Gauge.Dotnet\Gauge.Dotnet.csproj', '-f', 'net10.0')
+    Invoke-CheckedCommand 'dotnet' @('publish', '-c', 'Release', '-o', '.\deploy\bin\net8.0', "/p:Version=$version", 'src\Gauge.Dotnet\Gauge.Dotnet.csproj', '-f', 'net8.0')
+    Invoke-CheckedCommand 'dotnet' @('publish', '-c', 'Release', '-o', '.\deploy\bin\net9.0', "/p:Version=$version", 'src\Gauge.Dotnet\Gauge.Dotnet.csproj', '-f', 'net9.0')
+    Invoke-CheckedCommand 'dotnet' @('publish', '-c', 'Release', '-o', '.\deploy\bin\net10.0', "/p:Version=$version", 'src\Gauge.Dotnet\Gauge.Dotnet.csproj', '-f', 'net10.0')
 
     Copy-Item -LiteralPath 'src\launcher.sh' -Destination $deployPath
     Copy-Item -LiteralPath 'src\launcher.cmd' -Destination $deployPath
     Copy-Item -LiteralPath 'src\dotnet.json' -Destination $deployPath
 
     New-Item -ItemType Directory -Path $artifactsPath | Out-Null
-    Invoke-CheckedCommand 'dotnet' @('pack', '-c', 'Release', '-o', '.\artifacts', 'src\Gauge.CSharp.Lib\Gauge.CSharp.Lib.csproj')
+    Invoke-CheckedCommand 'dotnet' @('pack', '-c', 'Release', '-o', '.\artifacts', "/p:Version=$version", 'src\Gauge.CSharp.Lib\Gauge.CSharp.Lib.csproj')
 
     Add-Type -AssemblyName System.IO.Compression.FileSystem
-    $archivePath = Join-Path $artifactsPath "gauge-dotnet-$(Get-RunnerVersion).zip"
+    $archivePath = Join-Path $artifactsPath "gauge-dotnet-$version.zip"
     [System.IO.Compression.ZipFile]::CreateFromDirectory($deployPath, $archivePath)
 }
 
-function Install {
-    Package
+function Invoke-Install {
+    Invoke-Package
     $version = Get-RunnerVersion
     Invoke-CheckedCommand 'gauge' @('install', 'dotnet', '-f', ".\artifacts\gauge-dotnet-$version.zip")
 }
 
-function Uninstall {
+function Invoke-Uninstall {
     $version = Get-RunnerVersion
     Invoke-CheckedCommand 'gauge' @('uninstall', 'dotnet', '-v', $version)
 }
@@ -118,14 +119,14 @@ try {
     Push-Location -LiteralPath $PSScriptRoot
     try {
         switch ($Task) {
-            'build' { Build }
-            'test' { Test }
-            'package' { Package }
-            'install' { Install }
-            'uninstall' { Uninstall }
+            'build' { Invoke-Build }
+            'test' { Invoke-Test }
+            'package' { Invoke-Package }
+            'install' { Invoke-Install }
+            'uninstall' { Invoke-Uninstall }
             'forceinstall' {
-                Uninstall
-                Install
+                Invoke-Uninstall
+                Invoke-Install
             }
         }
     }

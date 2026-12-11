@@ -13,7 +13,7 @@ function buildIntegrationTestProjects() {
     checkCommand "dotnet"
     rm -rf test-pack || return $?
 
-    dotnet pack -c Release -o test-pack src/Gauge.CSharp.Lib/Gauge.CSharp.Lib.csproj || return $?
+    dotnet pack -c Release -o test-pack -p:Version=$(version) src/Gauge.CSharp.Lib/Gauge.CSharp.Lib.csproj || return $?
     dotnet build -c Release -o ./_testdata/SampleDllReference/libs -p:GaugeCSharpLibVersion=$(version) ./_testdata/ReferenceDllProject/ReferenceDll.csproj || return $?
     dotnet build -c Release -p:GaugeCSharpLibVersion=$(version) ./_testdata/ReferenceProject/ReferenceProject.csproj || return $?
     dotnet publish -c Release -o ./_testdata/Sample/gauge_bin -p:GaugeCSharpLibVersion=$(version) ./_testdata/Sample/IntegrationTestSample.csproj || return $?
@@ -49,14 +49,14 @@ function package() {
     checkCommand "dotnet"
     checkCommand "zip"
     rm -rf deploy artifacts
-    dotnet publish -c release -o ./deploy/bin/net8.0 src/Gauge.Dotnet/Gauge.Dotnet.csproj -f net8.0
-    dotnet publish -c release -o ./deploy/bin/net9.0 src/Gauge.Dotnet/Gauge.Dotnet.csproj -f net9.0
-    dotnet publish -c release -o ./deploy/bin/net10.0 src/Gauge.Dotnet/Gauge.Dotnet.csproj -f net10.0
+    dotnet publish -c release -o ./deploy/bin/net8.0 -p:Version=$(version) src/Gauge.Dotnet/Gauge.Dotnet.csproj -f net8.0
+    dotnet publish -c release -o ./deploy/bin/net9.0 -p:Version=$(version) src/Gauge.Dotnet/Gauge.Dotnet.csproj -f net9.0
+    dotnet publish -c release -o ./deploy/bin/net10.0 -p:Version=$(version) src/Gauge.Dotnet/Gauge.Dotnet.csproj -f net10.0
     cp src/launcher.sh deploy
     cp src/launcher.cmd deploy
     cp src/dotnet.json deploy
     mkdir -p artifacts
-    dotnet pack -c release -o artifacts src/Gauge.CSharp.Lib/Gauge.CSharp.Lib.csproj
+    dotnet pack -c release -o artifacts -p:Version=$(version) src/Gauge.CSharp.Lib/Gauge.CSharp.Lib.csproj
     (export version=$(version) && cd deploy && zip -r ../artifacts/gauge-dotnet-$version.zip .)
 }
 
